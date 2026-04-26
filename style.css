@@ -1,0 +1,143 @@
+:root {
+  color-scheme: dark;
+  --bg: #111418;
+  --panel: #1a1f26;
+  --fg: #e6e8eb;
+  --muted: #9aa3ad;
+  --accent: #6fb1ff;
+  --good: #65d18a;
+  --bad: #ff8b6b;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font: 15px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+main {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+h1 { margin: 0 0 4px; font-size: 22px; font-weight: 600; }
+h2 { margin: 0 0 12px; font-size: 14px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; }
+
+.hint { color: var(--muted); margin: 0 0 20px; font-size: 13px; }
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  background: var(--panel);
+  padding: 16px 20px;
+  border-radius: 12px;
+  margin-bottom: 16px;
+}
+
+.controls label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+}
+
+input[type="range"] {
+  flex: 1;
+  accent-color: var(--accent);
+}
+
+#tempo-value {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  min-width: 3ch;
+  text-align: right;
+}
+
+button {
+  background: var(--accent);
+  color: #08111f;
+  border: 0;
+  padding: 10px 22px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+button.stop {
+  background: var(--bad);
+  color: #220a05;
+}
+
+.spectrogram {
+  background: #000;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+
+#spec {
+  display: block;
+  width: 100%;
+  height: 256px;
+  image-rendering: pixelated;
+}
+
+.stats {
+  background: var(--panel);
+  padding: 16px 20px;
+  border-radius: 12px;
+}
+
+.summary {
+  display: flex;
+  gap: 32px;
+  margin-bottom: 12px;
+}
+
+.summary .label {
+  color: var(--muted);
+  font-size: 12px;
+  display: block;
+  margin-bottom: 2px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.summary > div > span:last-child {
+  font-size: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.hit-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 200px;
+  overflow-y: auto;
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+}
+
+.hit-list li {
+  padding: 4px 0;
+  border-top: 1px solid #2a3037;
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+}
+
+.hit-list li .offset.early { color: var(--accent); }
+.hit-list li .offset.late { color: var(--bad); }
+.hit-list li .offset.tight { color: var(--good); }

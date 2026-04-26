@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Drum Rhythm Tutor</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Drum Rhythm Tutor</h1>
+      <p class="hint">Headphones strongly recommended — open mic + speakers will let the metronome leak into the spectrogram and register as a hit.</p>
+    </header>
+
+    <section class="controls">
+      <label>
+        Tempo
+        <input type="range" id="tempo" min="60" max="180" step="1" value="120" />
+        <span id="tempo-value">120</span> BPM
+      </label>
+      <button id="go" type="button">Go</button>
+    </section>
+
+    <section class="spectrogram">
+      <canvas id="spec" width="1200" height="256"></canvas>
+    </section>
+
+    <section class="stats">
+      <h2>Timing</h2>
+      <div class="summary">
+        <div><span class="label">Hits</span> <span id="stat-count">0</span></div>
+        <div><span class="label">Mean offset</span> <span id="stat-mean">— ms</span></div>
+        <div><span class="label">Std dev</span> <span id="stat-std">— ms</span></div>
+      </div>
+      <ol id="hit-list" class="hit-list" reversed></ol>
+    </section>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
