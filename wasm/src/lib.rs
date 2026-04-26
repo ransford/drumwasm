@@ -84,20 +84,38 @@ impl Analyzer {
             self.ring_pos = (self.ring_pos + 1) % WINDOW;
         }
 
+        // Frame "energy" = mean squared sample value: a cheap proxy for loudness.
+        // A drum hit dumps a burst of energy into one frame, so a spike in this
+        // scalar is what we peak-pick on below.
         let n = samples.len().max(1) as f32;
         let energy: f32 = samples.iter().map(|&s| s * s).sum::<f32>() / n;
 
         // Onset detection: 3-frame parabolic peak picker on energy.
         // e_prev1 is the middle frame; if it's a local max above the adaptive
         // threshold we report an onset on this call (1-frame latency).
+        //
+        // Threshold = median of recent frame energies * ONSET_FACTOR. Using the
+        // median (not the mean) keeps the baseline robust against the very hits
+        // we're detecting — a mean would let each hit raise the bar for the next.
         let threshold = adaptive_threshold(&self.energy_hist) * ONSET_FACTOR;
         let mut onset_detected = false;
         let mut onset_samples_ago = 0.0_f32;
+        // A hit requires e_prev1 to be a strict local max in the 3-frame window
+        // AND to clear two floors:
+        //   - threshold:  louder than recent ambient (rejects steady noise),
+        //   - ABS_FLOOR:  louder than near-silence (rejects tiny ratios when
+        //                 the room is quiet and the median is ~0).
         if self.e_prev1 > threshold
             && self.e_prev1 > ABS_FLOOR
             && self.e_prev1 > self.e_prev2
             && self.e_prev1 > energy
         {
+            // Parabolic interpolation across (e_prev2, e_prev1, energy): fit a
+            // parabola to those three samples and solve for its vertex. delta
+            // is the sub-frame offset of the true peak from e_prev1's center,
+            // in units of hops, clamped to [-0.5, 0.5] (inside the 3-frame
+            // window). This buys us sub-frame timing accuracy for free, which
+            // matters for tempo comparison since one hop is ~3ms at 44.1kHz.
             let denom = self.e_prev2 - 2.0 * self.e_prev1 + energy;
             let delta = if denom.abs() > 1e-12 {
                 (0.5 * (self.e_prev2 - energy) / denom).clamp(-0.5, 0.5)
@@ -110,6 +128,9 @@ impl Analyzer {
             onset_detected = true;
         }
 
+        // Slide the 3-frame window forward and append to the history ring. Note
+        // we do this *after* the peak check so e_prev1/e_prev2 still refer to
+        // the frames preceding `energy` during detection.
         self.energy_hist[self.energy_hist_pos] = energy;
         self.energy_hist_pos = (self.energy_hist_pos + 1) % ENERGY_HISTORY;
         self.e_prev2 = self.e_prev1;
@@ -163,6 +184,10 @@ impl Analyzer {
     }
 }
 
+// Median of recent frame energies. Median (not mean) is the whole point: a few
+// loud hit-frames in the window shouldn't drag the baseline up and mask the
+// next hit. With ENERGY_HISTORY=41 and ~3 hits/sec at 44.1kHz/HOP=128, hits
+// are a small minority of frames and the median tracks ambient noise.
 fn adaptive_threshold(history: &[f32]) -> f32 {
     let mut sorted: Vec<f32> = history.to_vec();
     sorted.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
